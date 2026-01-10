@@ -1,98 +1,109 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'login_screen.dart'; 
+import '../controllers/auth_controller.dart'; 
 
-class ProfilScreen extends StatelessWidget {
+class ProfilScreen extends StatefulWidget {
   const ProfilScreen({super.key});
+
+  @override
+  State<ProfilScreen> createState() => _ProfilScreenState();
+}
+
+class _ProfilScreenState extends State<ProfilScreen> {
+  String userName = "Loading...";
+  String userEmail = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  void _loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      userName = prefs.getString('user_name') ?? "Warga Bandung";
+      userEmail = prefs.getString('user_email') ?? "warga@email.com";
+    });
+  }
+
+  void _handleLogout() async {
+    final authController = AuthController();
+    await authController.logout();
+
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
+      (Route<dynamic> route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text("Profil Saya", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(20, 60, 20, 40),
-              decoration: const BoxDecoration(
-                color: Color(0xFF2979FF),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
-                ),
-              ),
-              child: Column(
-                children: [
-                  Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      Container(
-                        width: 100, height: 100,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                        ),
-                        child: const Icon(Icons.person, size: 60, color: Colors.blue),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 15),
-                  const Text("Budi Santoso", style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-                  const Text("budi.santoso@email.com", style: TextStyle(color: Colors.white70, fontSize: 14)),
-                ],
-              ),
+            const SizedBox(height: 20),
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Color(0xFF2979FF),
+              child: Icon(Icons.person, size: 50, color: Colors.white),
             ),
-
+            const SizedBox(height: 20),
+            
+            Text(
+              userName, 
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              userEmail, 
+              style: const TextStyle(color: Colors.grey),
+            ),
             const SizedBox(height: 30),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text("Akun Saya", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                  const SizedBox(height: 10),
-                  _buildMenuTile(Icons.person_outline, "Edit Profil"),
-                  _buildMenuTile(Icons.lock_outline, "Ganti Password"),
-                  
-                  const SizedBox(height: 20),
- 
-                  _buildMenuTile(Icons.logout, "Keluar", isRed: true),
-                  
-                  const SizedBox(height: 30),
-                  Center(
-                    child: Text("Versi 1.0.0", style: TextStyle(color: Colors.grey.shade400, fontSize: 12)),
-                  ),
-                ],
-              ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined, color: Colors.blue),
+              title: const Text("Pengaturan Akun"),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () {},
             ),
+            ListTile(
+              leading: const Icon(Icons.history, color: Colors.blue),
+              title: const Text("Riwayat Laporan"),
+              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+              onTap: () {},
+            ),
+            const Divider(),
+            
+            const SizedBox(height: 20),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _handleLogout,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red.shade50,
+                  foregroundColor: Colors.red,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  elevation: 0,
+                ),
+                icon: const Icon(Icons.logout),
+                label: const Text("Keluar"),
+              ),
+            )
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildMenuTile(IconData icon, String title, {bool isRed = false}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.grey.shade100, blurRadius: 4, offset: const Offset(0,2))],
-      ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: isRed ? Colors.red.shade50 : Colors.blue.shade50,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, color: isRed ? Colors.red : Colors.blue),
-        ),
-        title: Text(title, style: TextStyle(fontWeight: FontWeight.w500, color: isRed ? Colors.red : Colors.black87)),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-        onTap: () {
-        },
       ),
     );
   }
